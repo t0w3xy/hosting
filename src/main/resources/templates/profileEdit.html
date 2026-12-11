@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование профиля</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #ff9800, #e68900); color: white; padding: 15px 20px; font-weight: bold; font-size: 18px; }
+        .card-body { padding: 25px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; color: #555; margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        textarea { resize: vertical; min-height: 80px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; transition: 0.3s; }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-primary:hover { background: #45a049; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .alert-danger { background: #ffebee; color: #c62828; padding: 12px; border-radius: 5px; margin-bottom: 20px; }
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; transition: 0.3s; }
+        .nav-menu a:hover { background: #45a049; }
+        .required { color: red; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1> Редактирование профиля</h1>
+
+    <div class="nav-menu">
+        <a href="/" class="btn btn-primary"> Главная</a>
+        <a href="/users" class="btn btn-primary" sec:authorize="hasRole('ADMIN')"> Пользователи</a>
+        <a href="/users" class="btn btn-primary"> Пользователи</a>
+        <a href="/categories" class="btn btn-primary"> Категории</a>
+        <a href="/ingredients" class="btn btn-primary"> Ингредиенты</a>
+        <a href="/recipes" class="btn btn-primary"> Рецепты</a>
+        <a href="/profile" class="btn btn-primary"> Мой профиль</a>
+        <a href="/favorites" class="btn btn-primary"> Избранное</a>
+        <a href="/cart" class="btn btn-primary"> Корзина</a>
+        <a href="/api-recipes/search" class="btn btn-primary"> Рецепты со всего мира</a>
+        <a href="/recipe-ingredients" class="btn btn-primary"> Состав рецептов</a>
+        <a sec:authorize="hasAuthority('ADMIN')" href="/profiles"> Все профили</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">Редактирование</div>
+        <div class="card-body">
+            <form th:action="@{/profile/update}" method="post">
+                <div class="form-group">
+                    <label>Имя</label>
+                    <input type="text" name="firstName" th:value="${profile != null ? profile.firstName : ''}" placeholder="Введите имя">
+                </div>
+                <div class="form-group">
+                    <label>Фамилия</label>
+                    <input type="text" name="lastName" th:value="${profile != null ? profile.lastName : ''}" placeholder="Введите фамилию">
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="text" name="phone" th:value="${profile != null ? profile.phone : ''}" placeholder="+7 (XXX) XXX-XX-XX">
+                </div>
+                <div class="form-group">
+                    <label>Дата рождения</label>
+                    <input type="date" name="birthDate" th:value="${profile != null ? profile.birthDate : ''}">
+                </div>
+                <div class="form-group">
+                    <label>Адрес</label>
+                    <textarea name="address" rows="3" placeholder="Введите адрес" th:text="${profile != null ? profile.address : ''}"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary"> Сохранить</button>
+                    <a href="/profile" class="btn btn-secondary"> Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

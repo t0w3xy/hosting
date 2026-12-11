@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование категории</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #ff9800, #e68900); color: white; padding: 15px 20px; font-weight: bold; font-size: 18px; }
+        .card-body { padding: 25px; }
+
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        .nav-menu a:hover { background: #45a049; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; color: #555; margin-bottom: 5px; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+        input:focus, textarea:focus { border-color: #ff9800; outline: none; }
+        textarea { resize: vertical; min-height: 80px; }
+
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; transition: 0.3s; }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-primary:hover { background: #45a049; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .required { color: red; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Редактирование категории</h1>
+
+    <!-- Навигация -->
+    <div class="nav-menu">
+        <a href="/">Главная</a>
+        <a href="/categories">Все категории</a>
+    </div>
+
+    <!-- Карточка формы -->
+    <div class="card">
+        <div class="card-header">Редактирование: <span th:text="${category.name}"></span></div>
+        <div class="card-body">
+            <form th:action="@{/categories/update/{id}(id=${category.id})}" method="post">
+
+                <div class="form-group">
+                    <label>ID категории</label>
+                    <input type="text" th:value="${category.id}" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label>Название <span class="required">*</span></label>
+                    <input type="text" name="name" th:value="${category.name}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Описание</label>
+                    <textarea name="description" th:text="${category.description}"></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a href="/categories" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

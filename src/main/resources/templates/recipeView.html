@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${recipe.title}">Рецепт</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 25px; overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; padding: 15px 20px; font-weight: bold; font-size: 18px; }
+        .card-header.video { background: linear-gradient(135deg, #f44336, #c62828); }
+        .card-body { padding: 25px; }
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        .nav-menu a:hover { background: #45a049; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; color: white; }
+        .btn-primary { background: #2196F3; }
+        .btn-success { background: #4CAF50; }
+        .btn-secondary { background: #6c757d; }
+        .btn-warning { background: #ff9800; }
+        .btn-danger { background: #f44336; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 8px; }
+        .recipe-image { width: 100%; max-height: 400px; object-fit: cover; border-radius: 8px; margin-bottom: 20px; }
+        .instructions { white-space: pre-wrap; line-height: 1.6; }
+        .tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+        .tag { background: #e9ecef; padding: 4px 12px; border-radius: 12px; font-size: 13px; color: #333; }
+        .info-row { display: flex; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .info-label { font-weight: bold; color: #555; width: 180px; }
+        .info-value { color: #333; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${recipe.title}">Рецепт</h1>
+
+    <div class="nav-menu">
+        <a href="/">Главная</a>
+        <a href="/recipes">Все рецепты</a>
+        <a href="/categories">Категории</a>
+        <a href="/ingredients">Ингредиенты</a>
+    </div>
+
+    <div class="card" th:if="${recipe.videoUrl != null and !recipe.videoUrl.isEmpty()}">
+        <div class="card-header video">Видео-инструкция</div>
+        <div class="card-body">
+            <div class="video-container">
+                <iframe th:src="${recipe.videoUrl}" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Информация о рецепте</div>
+        <div class="card-body">
+            <img th:if="${recipe.imageUrl != null}" th:src="${recipe.imageUrl}"
+                 th:alt="${recipe.title}" class="recipe-image"
+                 onerror="this.style.display='none'">
+
+            <div class="tags">
+                <span class="tag" th:if="${recipe.category != null}"
+                      th:text="'Категория: ' + ${recipe.category.name}"></span>
+                <span class="tag" th:if="${recipe.cookingTime != null}"
+                      th:text="'Время: ' + ${recipe.cookingTime} + ' мин'"></span>
+                <span class="tag" th:if="${recipe.servings != null}"
+                      th:text="'Порций: ' + ${recipe.servings}"></span>
+            </div>
+
+            <div class="info-row" th:if="${recipe.author != null}">
+                <div class="info-label">Автор:</div>
+                <div class="info-value" th:text="${recipe.author.username}"></div>
+            </div>
+
+            <div class="info-row" th:if="${recipe.description != null}">
+                <div class="info-label">Описание:</div>
+                <div class="info-value" th:text="${recipe.description}"></div>
+            </div>
+
+            <!-- Инструкция -->
+            <h3 style="margin-top: 20px;">Инструкция приготовления</h3>
+            <p class="instructions" th:text="${recipe.instructions}"></p>
+
+            <!-- Кнопки -->
+            <div class="btn-group">
+                <a href="/recipes" class="btn btn-secondary">Назад к рецептам</a>
+                <a th:href="@{/recipes/edit/{id}(id=${recipe.id})}"
+                   class="btn btn-warning"
+                   sec:authorize="hasAnyRole('MODERATOR', 'ADMIN')">Редактировать</a>
+                <form th:action="@{/recipes/delete/{id}(id=${recipe.id})}" method="post"
+                      style="display: inline;"
+                      sec:authorize="hasRole('ADMIN')">
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Удалить рецепт?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

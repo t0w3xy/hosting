@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Пользователи</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; padding: 15px 20px; font-weight: bold; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
+        .card-body { padding: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f5f5f5; font-weight: bold; }
+        tr:hover { background: #f9f9f9; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-admin { background: #9c27b0; color: white; }
+        .badge-moderator { background: #2196F3; color: white; }
+        .badge-user { background: #4CAF50; color: white; }
+        .btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; text-decoration: none; display: inline-block; transition: 0.3s; }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-primary:hover { background: #45a049; }
+        .btn-warning { background: #ff9800; color: white; }
+        .btn-warning:hover { background: #e68900; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-danger:hover { background: #da190b; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+        .alert { padding: 12px; border-radius: 5px; margin-bottom: 20px; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #4CAF50; }
+        .alert-danger { background: #ffebee; color: #c62828; border-left: 4px solid #f44336; }
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; transition: 0.3s; }
+        .nav-menu a:hover { background: #45a049; }
+        .nav-menu a.admin-link { background: #9c27b0; }
+        .nav-menu a.admin-link:hover { background: #7b1fa2; }
+        .empty-message { text-align: center; color: #6c757d; padding: 30px; font-size: 18px; }
+        .pagination { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
+        .pagination a { padding: 8px 16px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; transition: 0.3s; }
+        .pagination a:hover { background: #45a049; }
+        .pagination a.disabled { background: #6c757d; cursor: not-allowed; }
+        .pagination .current { background: #2196F3; padding: 8px 16px; border-radius: 5px; color: white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1> Пользователи</h1>
+
+    <div class="nav-menu">
+        <a href="/" class="btn btn-primary"> Главная</a>
+        <a href="/users" class="btn btn-primary" sec:authorize="hasRole('ADMIN')"> Пользователи</a>
+        <a href="/users" class="btn btn-primary"> Пользователи</a>
+        <a href="/categories" class="btn btn-primary"> Категории</a>
+        <a href="/ingredients" class="btn btn-primary"> Ингредиенты</a>
+        <a href="/recipes" class="btn btn-primary"> Рецепты</a>
+        <a href="/profile" class="btn btn-primary"> Мой профиль</a>
+        <a href="/favorites" class="btn btn-primary"> Избранное</a>
+        <a href="/cart" class="btn btn-primary"> Корзина</a>
+        <a href="/api-recipes/search" class="btn btn-primary"> Рецепты со всего мира</a>
+        <a href="/recipe-ingredients" class="btn btn-primary"> Состав рецептов</a>
+        <a sec:authorize="hasAuthority('ADMIN')" href="/profiles"> Все профили</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-header">
+            <span>Список пользователей</span>
+        </div>
+        <div class="card-body">
+            <div th:if="${pageModel != null and !pageModel.content.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя пользователя</th>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Активен</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${pageModel.content}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.username}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td>
+                            <span th:switch="${user.roles.isEmpty() ? 'USER' : user.roles.iterator().next()}">
+                                    <span th:case="'ADMIN'" class="badge badge-admin">ADMIN</span>
+                                    <span th:case="'MODERATOR'" class="badge badge-moderator">MODERATOR</span>
+                                    <span th:case="*" class="badge badge-user">USER</span>
+                                </span>
+                        </td>
+                        <td>
+                            <span th:text="${user.active ? ' Да' : ' Нет'}"></span>
+                        </td>
+                        <td>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div class="pagination" th:if="${pageModel.totalPages > 1}">
+                    <a th:href="@{/users(page=${pageModel.currentPage - 1})}"
+                       th:class="${pageModel.hasPrevious ? '' : 'disabled'}"
+                       th:text="'← Предыдущая'"></a>
+
+                    <span class="current" th:text="${pageModel.currentPage}"></span>
+
+                    <a th:href="@{/users(page=${pageModel.currentPage + 1})}"
+                       th:class="${pageModel.hasNext ? '' : 'disabled'}"
+                       th:text="'Следующая →'"></a>
+                </div>
+            </div>
+            <div th:if="${pageModel == null or pageModel.content.isEmpty()}" class="empty-message">
+                <p> Пользователи отсутствуют</p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

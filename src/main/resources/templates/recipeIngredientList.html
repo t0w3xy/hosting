@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Состав рецептов</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+        h2 { color: #333; margin-bottom: 20px; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 25px; overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; padding: 15px 20px; font-weight: bold; }
+        .card-body { padding: 20px; }
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        .nav-menu a:hover { background: #45a049; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin: 5px 0; width: 100%; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background: #4CAF50; color: white; }
+        .btn-danger { background: #f44336; color: white; }
+        .btn-warning { background: #ff9800; color: white; }
+        .item-list { list-style: none; }
+        .item-card { background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 12px; border-radius: 5px; margin-bottom: 20px; }
+        .alert-danger { background: #ffebee; color: #c62828; padding: 12px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Состав рецептов</h1>
+    <div class="nav-menu">
+        <a href="/" class="btn btn-primary"> Главная</a>
+        <a href="/users" class="btn btn-primary" sec:authorize="hasRole('ADMIN')"> Пользователи</a>
+        <a href="/users" class="btn btn-primary"> Пользователи</a>
+        <a href="/categories" class="btn btn-primary"> Категории</a>
+        <a href="/ingredients" class="btn btn-primary"> Ингредиенты</a>
+        <a href="/recipes" class="btn btn-primary"> Рецепты</a>
+        <a href="/profile" class="btn btn-primary"> Мой профиль</a>
+        <a href="/favorites" class="btn btn-primary"> Избранное</a>
+        <a href="/cart" class="btn btn-primary"> Корзина</a>
+        <a href="/api-recipes/search" class="btn btn-primary"> Рецепты со всего мира</a>
+        <a href="/recipe-ingredients" class="btn btn-primary"> Состав рецептов</a>
+        <a sec:authorize="hasAuthority('ADMIN')" href="/profiles"> Все профили</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert-danger" th:text="${errorMessage}"></div>
+
+    <div sec:authorize="hasAuthority('ADMIN')">
+        <div class="card">
+            <div class="card-header"> Добавить ингредиент в рецепт</div>
+            <div class="card-body">
+                <form method="post" action="/recipe-ingredients/add">
+                    <select name="recipeId" required>
+                        <option value="">-- Рецепт --</option>
+                        <option th:each="recipe : ${recipes}" th:value="${recipe.id}" th:text="${recipe.title}"></option>
+                    </select>
+                    <select name="ingredientId" required>
+                        <option value="">-- Ингредиент --</option>
+                        <option th:each="ingredient : ${ingredients}" th:value="${ingredient.id}" th:text="${ingredient.name}"></option>
+                    </select>
+                    <input type="number" name="quantity" placeholder="Количество" step="0.01" required>
+                    <input type="text" name="unit" placeholder="Единица измерения">
+                    <button class="btn btn-primary">Добавить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <h2>Список ингредиентов в рецептах</h2>
+    <ul class="item-list">
+        <li th:each="item : ${recipeIngredients}" class="item-card" th:id="'recipeIngredient-' + ${item.id}">
+            <div><strong>Состав</strong> (ID: <span th:text="${item.id}"></span>)</div>
+            <div>Рецепт: <span th:text="${item.recipe != null ? item.recipe.title : 'не указан'}"></span></div>
+            <div>Ингредиент: <span th:text="${item.ingredient != null ? item.ingredient.name : 'не указан'}"></span></div>
+            <div>Количество: <span th:text="${item.quantity}"></span> <span th:text="${item.unit}"></span></div>
+
+            <!-- Редактирование - только ADMIN -->
+            <div sec:authorize="hasAuthority('ADMIN')">
+                <form method="post" th:action="@{/recipe-ingredients/update/{id}(id=${item.id})}" style="display: inline-block; margin-top: 10px;">
+                    <input type="hidden" name="recipeId" th:value="${item.recipe != null ? item.recipe.id : ''}">
+                    <input type="hidden" name="ingredientId" th:value="${item.ingredient != null ? item.ingredient.id : ''}">
+                    <input type="number" name="quantity" th:value="${item.quantity}" step="0.01" required>
+                    <input type="text" name="unit" th:value="${item.unit}">
+                    <button type="submit" class="btn btn-warning">Изменить</button>
+                </form>
+            </div>
+
+            <div sec:authorize="hasAuthority('ADMIN')">
+                <form method="post" th:action="@{/recipe-ingredients/delete/{id}(id=${item.id})}" style="display: inline-block;">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Удалить из рецепта?')">Удалить</button>
+                </form>
+            </div>
+        </li>
+        <li th:if="${recipeIngredients.isEmpty()}" style="text-align: center; padding: 40px; color: #999;">
+             Нет ингредиентов в рецептах
+        </li>
+    </ul>
+
+    <div sec:authorize="hasAuthority('ADMIN')">
+        <div class="card">
+            <div class="card-header">🗑️ Массовое удаление</div>
+            <div class="card-body">
+                <form method="post" action="/recipe-ingredients/delete-by-recipe">
+                    <input type="number" name="recipeId" placeholder="ID рецепта" required>
+                    <button class="btn btn-danger" onclick="return confirm('Удалить все ингредиенты рецепта?')">Удалить все</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

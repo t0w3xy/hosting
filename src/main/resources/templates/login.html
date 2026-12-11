@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { max-width: 450px; width: 100%; }
+        .card { background: white; border-radius: 15px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; padding: 25px; text-align: center; font-size: 1.8rem; font-weight: bold; }
+        .card-body { padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; }
+        input:focus { border-color: #4CAF50; outline: none; box-shadow: 0 0 5px rgba(76, 175, 80, 0.3); }
+        .btn { width: 100%; padding: 12px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: all 0.3s; }
+        .btn:hover { background: #45a049; transform: translateY(-2px); }
+        .error { background: #ffebee; color: #c62828; padding: 10px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #c62828; }
+        .links { text-align: center; margin-top: 20px; }
+        .links a { color: #4CAF50; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header"> Вход в систему</div>
+        <div class="card-body">
+            <div th:if="${param.error}" class="error">
+                 Неверное имя пользователя или пароль
+            </div>
+            <form method="post" action="/login">
+                <div class="form-group">
+                    <label> Имя пользователя</label>
+                    <input type="text" name="username" placeholder="Введите имя пользователя" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label> Пароль</label>
+                    <input type="password" name="password" placeholder="Введите пароль" required>
+                </div>
+                <button type="submit" class="btn">Войти</button>
+            </form>
+            <div class="links">
+                <a href="/registration"> Нет аккаунта? Зарегистрироваться</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${category.name}">Категория</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 10px; }
+        .subtitle { color: rgba(255,255,255,0.85); text-align: center; margin-bottom: 30px; font-size: 1.1rem; }
+
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        .nav-menu a:hover { background: #45a049; }
+
+        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; color: white; font-size: 13px; }
+        .btn-view { background: #2196F3; }
+        .btn-view:hover { background: #0b7dda; }
+
+        .section-title { color: white; font-size: 1.5rem; margin-bottom: 20px; }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .recipe-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .recipe-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        .recipe-info { padding: 20px; }
+        .recipe-info h3 { font-size: 1.2rem; margin-bottom: 10px; color: #333; }
+        .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+        .meta-tag {
+            background: #f0f0f0;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #666;
+        }
+        .empty-message { text-align: center; padding: 40px; color: white; font-size: 18px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${category.name}">Категория</h1>
+    <p class="subtitle"
+       th:text="${category.description != null ? category.description : ''}">Описание</p>
+
+    <!-- Навигация -->
+    <div class="nav-menu">
+        <a href="/">Главная</a>
+        <a href="/categories">Все категории</a>
+        <a href="/recipes">Все рецепты</a>
+    </div>
+
+    <!-- Заголовок -->
+    <h2 class="section-title">Рецепты в категории</h2>
+
+    <!-- Сетка рецептов -->
+    <div class="recipe-grid" th:if="${recipes != null and !recipes.isEmpty()}">
+        <a th:each="recipe : ${recipes}"
+           th:href="@{/recipes/{id}(id=${recipe.id})}"
+           class="recipe-card">
+
+            <img th:src="${recipe.imageUrl != null ? recipe.imageUrl : 'https://via.placeholder.com/400x200/667eea/white?text=Recipe'}"
+                 th:alt="${recipe.title}"
+                 class="recipe-image"
+                 onerror="this.src='https://via.placeholder.com/400x200/667eea/white?text=No+Image'">
+
+            <div class="recipe-info">
+                <h3 th:text="${recipe.title}">Название</h3>
+                <div class="meta">
+                    <span class="meta-tag" th:if="${recipe.cookingTime != null}"
+                          th:text="'Время: ' + ${recipe.cookingTime} + ' мин'"></span>
+                    <span class="meta-tag" th:if="${recipe.servings != null}"
+                          th:text="'Порций: ' + ${recipe.servings}"></span>
+                </div>
+                <div class="btn btn-view">Смотреть</div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Если рецептов нет -->
+    <div class="empty-message" th:if="${recipes == null or recipes.isEmpty()}">
+        <p>В этой категории пока нет рецептов</p>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${meal.strMeal}">Рецепт</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: white; text-align: center; margin-bottom: 30px; }
+        .card { background: white; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 25px; overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #2196F3, #0b7dda); color: white; padding: 15px 20px; font-weight: bold; }
+        .card-header.video { background: linear-gradient(135deg, #f44336, #c62828); }
+        .card-body { padding: 25px; }
+        .nav-menu { background: white; border-radius: 10px; padding: 15px; margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .nav-menu a { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; }
+        .nav-menu a:hover { background: #45a049; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; transition: 0.3s; color: white; }
+        .btn-primary { background: #2196F3; }
+        .btn-primary:hover { background: #0b7dda; }
+        .btn-success { background: #4CAF50; }
+        .btn-success:hover { background: #45a049; }
+        .btn-secondary { background: #6c757d; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-warning { background: #ff9800; }
+        .btn-warning:hover { background: #e68900; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; border-radius: 8px; }
+        .recipe-image { width: 100%; max-height: 400px; object-fit: cover; border-radius: 8px; margin-bottom: 20px; }
+        .ingredients-list { columns: 2; column-gap: 30px; list-style: none; padding: 0; }
+        .ingredients-list li { padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .instructions { white-space: pre-wrap; line-height: 1.6; }
+        .tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0; }
+        .tag { background: #e9ecef; padding: 4px 12px; border-radius: 12px; font-size: 12px; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        @media (max-width: 768px) { .ingredients-list { columns: 1; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${meal.strMeal}">Рецепт</h1>
+
+    <div class="nav-menu">
+        <a href="/" class="btn btn-primary"> Главная</a>
+        <a href="/users" class="btn btn-primary" sec:authorize="hasRole('ADMIN')"> Пользователи</a>
+        <a href="/users" class="btn btn-primary"> Пользователи</a>
+        <a href="/categories" class="btn btn-primary"> Категории</a>
+        <a href="/ingredients" class="btn btn-primary"> Ингредиенты</a>
+        <a href="/recipes" class="btn btn-primary"> Рецепты</a>
+        <a href="/profile" class="btn btn-primary"> Мой профиль</a>
+        <a href="/favorites" class="btn btn-primary"> Избранное</a>
+        <a href="/cart" class="btn btn-primary"> Корзина</a>
+        <a href="/api-recipes/search" class="btn btn-primary"> Рецепты со всего мира</a>
+        <a href="/recipe-ingredients" class="btn btn-primary"> Состав рецептов</a>
+        <a sec:authorize="hasAuthority('ADMIN')" href="/profiles"> Все профили</a>
+        <a href="/api-recipes/search"> Поиск</a>
+        <a href="/recipes"> Мои рецепты</a>
+    </div>
+
+    <div class="card" th:if="${videoId != null}">
+        <div class="card-header video"> Видео-инструкция</div>
+        <div class="card-body">
+            <div class="video-container">
+                <iframe th:src="'https://www.youtube.com/embed/' + ${videoId}"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"> Информация о рецепте</div>
+        <div class="card-body">
+            <img th:if="${meal.strMealThumb}" th:src="${meal.strMealThumb}"
+                 class="recipe-image" onerror="this.style.display='none'">
+
+            <div class="tags">
+                <span class="tag" th:if="${meal.strCategory}" th:text="' ' + ${meal.strCategory}"></span>
+                <span class="tag" th:if="${meal.strArea}" th:text="' ' + ${meal.strArea}"></span>
+                <span class="tag" th:if="${videoId != null}"> Есть видео</span>
+            </div>
+
+            <h3> Ингредиенты:</h3>
+            <ul class="ingredients-list">
+                <li th:each="item : ${meal.ingredientsWithMeasures}"
+                    th:text="${item[0]} + ' — ' + ${item[1]}"></li>
+            </ul>
+
+            <h3 style="margin-top: 20px;"> Инструкция:</h3>
+            <p class="instructions" th:text="${meal.strInstructions}"></p>
+
+            <div class="btn-group">
+                <a href="/api-recipes/search" class="btn btn-secondary"> Назад</a>
+                <form th:action="@{/api-recipes/save}" method="post" style="display: inline;">
+                    <input type="hidden" name="mealId" th:value="${meal.idMeal}">
+                    <button type="submit" class="btn btn-success"
+                            sec:authorize="hasAnyRole('MODERATOR', 'ADMIN')"> Сохранить</button>
+                </form>
+                <a href="/api-recipes/random" class="btn btn-warning"> Случайный</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
